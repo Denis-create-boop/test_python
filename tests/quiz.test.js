@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),q=require('../docs/quiz');
+test('unique 10 random questions',()=>{for(let i=0;i<100;i++){const s=q.start();assert.equal(s.questions.length,10);assert.equal(new Set(s.questions.map(i=>i.id)).size,10)}});
+test('all correct passes',()=>{const s=q.start();s.questions.forEach(x=>assert(q.answer(s,x.correct)));assert.equal(q.result(s).correct,10);assert(q.result(s).passed);assert.equal(q.answer(s,0),false)});
+test('one mistake fails and review retains selected',()=>{const s=q.start();s.questions.forEach((x,i)=>q.answer(s,i===0?(x.correct+1)%x.options.length:x.correct));const r=q.result(s);assert.equal(r.wrong,1);assert.equal(r.passed,false);assert.equal(r.review[0].ok,false)});
+test('invalid answers and incomplete results',()=>{const s=q.start();assert.equal(q.answer(s,-1),false);assert.equal(q.answer(s,9),false);assert.equal(q.answer(s,'1'),false);assert.equal(q.result(s),null);assert.equal(s.answers.length,0)});
+test('fresh attempt isolated and all items valid',()=>{const s=q.start();q.answer(s,0);assert.equal(q.start().answers.length,0);assert(q.bank.every(x=>x.correct>=0&&x.correct<x.options.length&&x.explanation))});
